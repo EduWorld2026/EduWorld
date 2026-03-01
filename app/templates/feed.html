@@ -2,36 +2,89 @@
 
 {% block content %}
 <section class="feed-layout">
-  <header class="feed-header">
-    <div>
-      <h1>Global Message Board</h1>
-      <p class="muted">Logged in as <strong>{{ username }}</strong></p>
+  {% if channel == 'board' %}
+    <div class="feed-list" aria-live="polite">
+      {% if messages %}
+        {% for message in messages %}
+        <article class="message-card">
+          <header class="message-meta">
+            <strong><a href="{{ url_for('messages.public_profile', username=message['username']) }}">{{ message['username'] }}</a></strong>
+            <time datetime="{{ message['timestamp'] }}">{{ message['timestamp'] }}</time>
+          </header>
+          <p>{{ message['content'] }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No messages yet. Be the first to post.</p>
+      {% endif %}
     </div>
-    <form method="post" action="{{ url_for('auth.logout') }}">
-      <button type="submit" class="secondary">Log out</button>
+
+    <form method="post" action="{{ url_for('messages.post_message') }}" class="composer">
+      <label for="content">New message</label>
+      <textarea id="content" name="content" rows="3" maxlength="500" required></textarea>
+      <button type="submit">Post</button>
     </form>
-  </header>
+  {% else %}
+    <div class="playlist-actions">
+      <button type="button" class="icon-button" onclick="document.getElementById('newCardDialog').showModal()" aria-label="Create card">+</button>
+    </div>
 
-  <div class="feed-list" aria-live="polite">
-    {% if messages %}
-      {% for message in messages %}
-      <article class="message-card">
-        <header class="message-meta">
-          <strong>{{ message['username'] }}</strong>
-          <time datetime="{{ message['timestamp'] }}">{{ message['timestamp'] }}</time>
-        </header>
-        <p>{{ message['content'] }}</p>
-      </article>
-      {% endfor %}
-    {% else %}
-      <p class="muted">No messages yet. Be the first to post.</p>
-    {% endif %}
-  </div>
+    <div class="feed-list" aria-live="polite">
+      {% if cards %}
+        {% for card in cards %}
+          <article class="card-item">
+            <header class="message-meta">
+              <strong><a href="{{ url_for('messages.public_profile', username=card['username']) }}">{{ card['username'] }}</a></strong>
+              <time datetime="{{ card['timestamp'] }}">{{ card['timestamp'] }}</time>
+            </header>
+            <h2>{{ card['title'] }}</h2>
+            <p>{{ card['description'] }}</p>
 
-  <form method="post" action="{{ url_for('messages.post_message') }}" class="composer">
-    <label for="content">New message</label>
-    <textarea id="content" name="content" rows="3" maxlength="500" required></textarea>
-    <button type="submit">Post</button>
-  </form>
+            <section class="reply-block">
+              <h3>Replies</h3>
+              {% set replies = replies_by_card.get(card['id'], []) %}
+              {% if replies %}
+                {% for reply in replies %}
+                <div class="reply-item">
+                  <p class="reply-meta">
+                    <a href="{{ url_for('messages.public_profile', username=reply['username']) }}">{{ reply['username'] }}</a>
+                    <time datetime="{{ reply['timestamp'] }}">{{ reply['timestamp'] }}</time>
+                  </p>
+                  <p>{{ reply['content'] }}</p>
+                </div>
+                {% endfor %}
+              {% else %}
+                <p class="muted">No replies yet.</p>
+              {% endif %}
+
+              <form method="post" action="{{ url_for('messages.reply_to_card', card_id=card['id']) }}" class="composer compact">
+                <label for="reply-{{ card['id'] }}">Reply</label>
+                <textarea id="reply-{{ card['id'] }}" name="content" rows="2" maxlength="500" required></textarea>
+                <button type="submit">Reply</button>
+              </form>
+            </section>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No cards yet. Press + to create one.</p>
+      {% endif %}
+    </div>
+
+    <dialog id="newCardDialog" class="card-dialog">
+      <form method="dialog" class="dialog-close-row">
+        <button type="submit" class="secondary">Close</button>
+      </form>
+      <h2>Create Card</h2>
+      <form method="post" action="{{ url_for('messages.create_card') }}" class="composer">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength="120" required />
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5" maxlength="1200" required></textarea>
+
+        <button type="submit">Create Card</button>
+      </form>
+    </dialog>
+  {% endif %}
 </section>
 {% endblock %}

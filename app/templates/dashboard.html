@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="profile-layout">
+  <h1>Dashboard</h1>
+  <article class="profile-card">
+    <p><strong>User:</strong> {{ stats['username'] }}</p>
+    <p><strong>Messages sent:</strong> {{ stats['message_count'] }}</p>
+  </article>
+</section>
+{% endblock %}

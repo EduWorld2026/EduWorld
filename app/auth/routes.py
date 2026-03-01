@@ -3,7 +3,7 @@ from functools import wraps
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.db import get_db
+from app.db import get_db, utc_now_iso
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -11,7 +11,7 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.route("/signup", methods=["GET", "POST"])
 def signup():
     if session.get("user_id"):
-        return redirect(url_for("messages.feed"))
+        return redirect(url_for("messages.playlist"))
 
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -39,12 +39,21 @@ def signup():
                     password, method="pbkdf2:sha256"
                 )
                 db.execute(
-                    "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-                    (username, password_hash),
+                    """
+                    INSERT INTO users (username, password_hash, created_at, bio)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (username, password_hash, utc_now_iso(), ""),
                 )
                 db.commit()
-                flash("Signup successful. Please log in.")
-                return redirect(url_for("auth.login"))
+                user = db.execute(
+                    "SELECT id, username FROM users WHERE username = ?",
+                    (username,),
+                ).fetchone()
+                session.clear()
+                session["user_id"] = user["id"]
+                session["username"] = user["username"]
+                return redirect(url_for("messages.playlist"))
 
         flash(error)
 
@@ -54,7 +63,7 @@ def signup():
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("messages.feed"))
+        return redirect(url_for("messages.playlist"))
 
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -72,7 +81,7 @@ def login():
         session.clear()
         session["user_id"] = user["id"]
         session["username"] = user["username"]
-        return redirect(url_for("messages.feed"))
+        return redirect(url_for("messages.playlist"))
 
     return render_template("login.html")
 

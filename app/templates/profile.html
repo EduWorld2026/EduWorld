@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="profile-layout">
+  <header class="feed-header">
+    <h1>My Profile</h1>
+    <a class="button-link" href="{{ url_for('messages.playlist') }}">Back to Message Board</a>
+  </header>
+
+  <article class="profile-card">
+    <p><strong>Username:</strong> {{ profile['username'] }}</p>
+    <p><strong>Messages posted:</strong> {{ profile['message_count'] }}</p>
+    <p><strong>Date joined:</strong> {{ profile['created_at'] }}</p>
+  </article>
+
+  <form method="post" class="composer">
+    <label for="bio">Bio</label>
+    <textarea id="bio" name="bio" rows="5" maxlength="800" placeholder="Write a short bio...">{{ profile['bio'] }}</textarea>
+    <button type="submit">Save Bio</button>
+  </form>
+</section>
+{% endblock %}

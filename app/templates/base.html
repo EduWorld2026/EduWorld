@@ -7,7 +7,33 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
   </head>
   <body>
-    <main class="container">
+    {% if session.get('user_id') %}
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <a class="brand" href="{{ url_for('messages.playlist') }}">Eduworld</a>
+          <nav class="global-nav" aria-label="Main">
+            <a href="{{ url_for('messages.message_board') }}" class="{% if active_nav == 'board' %}active{% endif %}">Message board</a>
+            <a href="{{ url_for('messages.dashboard') }}" class="{% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('messages.playlist') }}" class="{% if active_nav == 'playlist' %}active{% endif %}">Playlist</a>
+          </nav>
+        </div>
+        <div class="header-right">
+          <a class="profile-pill" href="{{ url_for('messages.profile') }}">
+            <span class="avatar">{{ session.get('username', '?')[:1].upper() }}</span>
+            <span class="profile-text">
+              <span>My Profile</span>
+              <strong>{{ session.get('username', '') }}</strong>
+            </span>
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <button type="submit" class="logout-btn">Log out</button>
+          </form>
+        </div>
+      </div>
+    </header>
+    {% endif %}
+    <main class="container {% if session.get('user_id') %}with-header{% endif %}">
       {% with messages = get_flashed_messages() %}
         {% if messages %}
           <ul class="flash-list">

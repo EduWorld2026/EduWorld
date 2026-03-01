@@ -5,9 +5,16 @@ A minimal Flask + SQLite message board prototype with account signup/login and a
 ## Features
 
 - Signup and login with hashed passwords
+- Signup auto-logs the new user into the home feed
 - Session-based authentication
-- Shared message feed (newest first)
-- Text-only posting (max 500 chars)
+- Two channels on home page:
+  - `Message board` for text posts (newest first)
+  - `Playlist` for title + description cards with direct replies
+- Card creation via `+` button modal on the Playlist page
+- Logged-in default landing page is `Playlist`
+- Profile pages:
+  - Your profile: username, message count, join date, editable bio
+  - Other users: username + bio only
 - Input validation and SQL parameterization
 
 ## Project Structure
@@ -61,8 +68,10 @@ The app will be available at `http://127.0.0.1:5000`.
 - Database engine: SQLite
 - DB file location: `instance/message_board.sqlite3`
 - Tables:
-  - `users`: `id`, `username` (unique), `password_hash`
+  - `users`: `id`, `username` (unique), `password_hash`, `created_at`, `bio`
   - `messages`: `id`, `user_id`, `content`, `timestamp`
+  - `cards`: `id`, `user_id`, `title`, `description`, `timestamp`
+  - `card_replies`: `id`, `card_id`, `user_id`, `content`, `timestamp`
 
 The tables are created automatically on startup.
 

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="profile-layout">
+  <header class="feed-header">
+    <h1>User Profile</h1>
+    <a class="button-link" href="{{ url_for('messages.playlist') }}">Back to Message Board</a>
+  </header>
+
+  <article class="profile-card">
+    <p><strong>Username:</strong> {{ user['username'] }}</p>
+    <p><strong>Bio:</strong></p>
+    {% if user['bio'] %}
+      <p>{{ user['bio'] }}</p>
+    {% else %}
+      <p class="muted">This user has not added a bio yet.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
