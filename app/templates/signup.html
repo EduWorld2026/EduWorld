@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>Create Account</h1>
+  <form method="post" class="stack">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" minlength="3" maxlength="32" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" required />
+
+    <button type="submit">Sign up</button>
+  </form>
+  <p class="muted">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

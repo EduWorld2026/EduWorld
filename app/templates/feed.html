@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="feed-layout">
+  <header class="feed-header">
+    <div>
+      <h1>Global Message Board</h1>
+      <p class="muted">Logged in as <strong>{{ username }}</strong></p>
+    </div>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="secondary">Log out</button>
+    </form>
+  </header>
+
+  <div class="feed-list" aria-live="polite">
+    {% if messages %}
+      {% for message in messages %}
+      <article class="message-card">
+        <header class="message-meta">
+          <strong>{{ message['username'] }}</strong>
+          <time datetime="{{ message['timestamp'] }}">{{ message['timestamp'] }}</time>
+        </header>
+        <p>{{ message['content'] }}</p>
+      </article>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No messages yet. Be the first to post.</p>
+    {% endif %}
+  </div>
+
+  <form method="post" action="{{ url_for('messages.post_message') }}" class="composer">
+    <label for="content">New message</label>
+    <textarea id="content" name="content" rows="3" maxlength="500" required></textarea>
+    <button type="submit">Post</button>
+  </form>
+</section>
+{% endblock %}
